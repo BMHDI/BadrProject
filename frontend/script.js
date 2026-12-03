@@ -3,7 +3,7 @@ let data = []; // Declare data globally so it's accessible in handleSearch()
 
 // Async function to fetch data
 async function fetchData() {
-  const url = "https://bespoke-dieffenbachia-d8a8f5.netlify.app/api/items";
+  const url = "https://badr-project-8gul.vercel.app/api/items";
 
   try {
     const response = await fetch(url);
