@@ -1,28 +1,62 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#006233" />
     <title>البحث عن الغياب</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="style.css" />
     <script src="script.js" defer></script>
   </head>
   <body>
-    <img src="logo.jpeg" alt="Logo"  style="width: 100dvw; height: auto; top: 0;max-width: 450px; "/>
-    <h2 style="text-align: center; margin-top: 4rem;">عدد ساعات الغياب الاجمالية </h2>
-    <div class="card">
-      <h3 style="text-align: center; "> رقم مسار التلميذ</h3>
-      <input 
-        id="searchInput"
-        type="text"
-        placeholder="أدخل رقم مسار التلميذ (مثلاً: J146117305)"
-      />
-      <button onclick="handleSearch()">بحث</button>
-      <div id="result" class="result" style="display: none"></div>
-      <p>ملاحظة : يتم تحديث المعطيات كل يوم ثلاتاء</p>
-    </div>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <img
+          class="ministry-logo"
+          src="WhatsApp Image 2026-12-03 at 11.34.55 AM.jpeg"
+          alt="المملكة المغربية - وزارة التربية الوطنية"
+        />
+      </div>
 
+      <div class="school-info">
+        <div class="directorate">مديرية عمالة سلا</div>
+      </div>
+    </header>
 
-    
+    <main class="page">
+      <h1>عدد ساعات الغياب الإجمالية</h1>
+      <p class="lead">
+        أدخل رقم مسار التلميذ لمعرفة مجموع ساعات الغياب المسجلة.
+      </p>
+
+      <form class="card" onsubmit="event.preventDefault(); handleSearch();">
+        <label for="searchInput">رقم مسار التلميذ</label>
+        <input
+          id="searchInput"
+          type="text"
+          dir="ltr"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="J146117305"
+        />
+        <button type="submit">بحث</button>
+        <div
+          id="result"
+          class="result"
+          role="status"
+          aria-live="polite"
+          style="display: none"
+        ></div>
+      </form>
+
+      <p class="note">يتم تحديث المعطيات كل يوم ثلاثاء.</p>
+    </main>
   </body>
 </html>
