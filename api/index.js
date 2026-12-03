@@ -15,7 +15,7 @@ app.use((req, res, next) => {
   const allowedOrigins = [
     "https://bespoke-dieffenbachia-d8a8f5.netlify.app",
     "http://localhost:5500",
-    "http://127.0.0.1:5500"
+    "http://127.0.0.1:5500",
   ];
 
   const origin = req.headers.origin;
@@ -25,10 +25,7 @@ app.use((req, res, next) => {
   }
 
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization"
-  );
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Allow-Credentials", "true");
 
   // Handle preflight OPTIONS requests
@@ -45,17 +42,39 @@ app.use((req, res, next) => {
 app.use(bodyParser.json());
 
 // -----------------------
-// MongoDB Connection
+// MongoDB Connection (cached for serverless)
 // -----------------------
-if (!mongoose.connection.readyState) {
-  mongoose
-    .connect(process.env.MONGO_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    })
-    .then(() => console.log("✅ Connected to MongoDB"))
-    .catch((err) => console.error("❌ MongoDB connection error:", err));
+let connPromise = null;
+
+function connectDB() {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+
+  if (!connPromise) {
+    connPromise = mongoose
+      .connect(process.env.MONGO_URI, {
+        serverSelectionTimeoutMS: 5000, // fail fast instead of hanging
+        bufferCommands: false, // don't queue queries while disconnected
+      })
+      .then(() => console.log("✅ Connected to MongoDB"))
+      .catch((err) => {
+        connPromise = null; // allow a retry on the next request
+        throw err;
+      });
+  }
+
+  return connPromise;
 }
+
+// Make sure the DB is connected before any /api/items route runs
+app.use("/api/items", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error("❌ MongoDB connection error:", err.message);
+    res.status(500).json({ message: "Database connection failed" });
+  }
+});
 
 // -----------------------
 // Schema & Model
@@ -71,7 +90,7 @@ const Item = mongoose.models.Item || mongoose.model("Item", itemSchema);
 // Routes
 // -----------------------
 
-// Test route to verify backend & CORS
+// Test route to verify backend & env vars (does not touch the DB)
 app.get("/api/test", (req, res) => {
   res.json({
     message: "✅ Backend working",
